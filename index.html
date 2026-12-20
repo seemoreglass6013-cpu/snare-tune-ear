@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SnareTune Ear</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1f242e;
+      --border: #2a313e;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.18);
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background: #090a0d;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+
+    .hp-badge {
+      font-size: 10px;
+      color: #cbd5e1;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Stats bar */
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .stat-val {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat-val.accent {
+      color: var(--amber);
+    }
+
+    /* Tabs */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--panel);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .seg-group.diff {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 2px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--border);
+    }
+
+    .seg-sub {
+      display: block;
+      font-size: 9px;
+      font-weight: 500;
+      opacity: 0.75;
+      margin-top: 1px;
+    }
+
+    /* Drum Stage */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .drum-wrap {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    svg#drumSvg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .lug-marker {
+      cursor: pointer;
+    }
+
+    .ripple {
+      transform-origin: center;
+      transform-box: fill-box;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .ripple.animate {
+      animation: rippleOut 0.65s ease-out forwards;
+    }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .stage-hint {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .dot-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.one { background: var(--amber); }
+    .dot.two { background: var(--cyan); }
+
+    /* Option Row */
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle input {
+      accent-color: var(--amber);
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    /* Controls Bottom (fixed height area to prevent jitter) */
+    .controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      height: 176px;
+      justify-content: flex-end;
+    }
+
+    .play-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play-main {
+      height: 46px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #2b3242, #1f242e);
+      border-color: #3b4456;
+    }
+
+    .btn-play-sub {
+      height: 46px;
+      font-size: 12px;
+    }
+
+    .btn-play-sub.one {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-play-sub.two {
+      color: var(--cyan);
+      border-color: rgba(6, 182, 212, 0.35);
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      height: 58px;
+    }
+
+    .btn-ans {
+      font-size: 15px;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .btn-ans .sub {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .btn-ans:hover:not(:disabled) {
+      border-color: #4b5563;
+    }
+
+    .btn-ans:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .result-box {
+      height: 114px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .result-box.correct {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .result-box.wrong {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .res-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .res-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .res-title.correct { color: var(--green); }
+    .res-title.wrong { color: var(--red); }
+
+    .res-cents {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-detail {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .btn-next {
+      height: 40px;
+      width: 100%;
+      font-size: 14px;
+      background: var(--amber);
+      color: #111827;
+      border: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal for Log */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 82dvh;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .habit-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .habit-label {
+      font-size: 10px;
+      color: var(--amber);
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: #0f1115;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--cyan);
+      border-radius: 999px;
+      transition: width 0.25s;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      height: 36px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <h1 class="title">SnareTune Ear</h1>
+        <span class="hp-badge">🎧 ヘッドホン推奨</span>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="openLogBtn">ログ</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+      <div class="stat-item"><span class="stat-label">連続</span><span class="stat-val accent" id="streakEl">0</span></div>
+      <div class="stat-item"><span class="stat-label">ベスト</span><span class="stat-val" id="bestEl">0</span></div>
+      <div class="stat-item"><span class="stat-label">正答率</span><span class="stat-val" id="accEl">--%</span></div>
+    </div>
+
+    <!-- Instrument Range Selector -->
+    <div class="seg-group" id="instGroup">
+      <button class="seg-btn active" data-inst="snare">スネア<span class="seg-sub">180-290Hz</span></button>
+      <button class="seg-btn" data-inst="hightom">ハイタム<span class="seg-sub">125-190Hz</span></button>
+      <button class="seg-btn" data-inst="floortom">フロア<span class="seg-sub">75-120Hz</span></button>
+      <button class="seg-btn" data-inst="timbales">ティンバレス<span class="seg-sub">280-430Hz</span></button>
+    </div>
+
+    <!-- Difficulty Selector -->
+    <div class="seg-group diff" id="diffGroup">
+      <button class="seg-btn active" data-diff="easy">初級<span class="seg-sub">±25〜45c</span></button>
+      <button class="seg-btn" data-diff="mid">中級<span class="seg-sub">±12〜24c</span></button>
+      <button class="seg-btn" data-diff="hard">上級<span class="seg-sub">±4〜11c</span></button>
+    </div>
+
+    <!-- Drum SVG Stage -->
+    <div class="stage">
+      <div class="drum-wrap">
+        <svg id="drumSvg" viewBox="0 0 260 260" aria-label="ドラムヘッド">
+          <!-- Hoop shadow -->
+          <circle cx="130" cy="130" r="112" fill="#0b0d11" />
+          <!-- Rim / Hoop -->
+          <circle id="hoopCircle" cx="130" cy="130" r="108" fill="#1e2430" stroke="#64748b" stroke-width="6" />
+          <!-- Drum Head -->
+          <circle id="headCircle" cx="130" cy="130" r="98" fill="#e5e7eb" />
+          <circle cx="130" cy="130" r="98" fill="url(#headGrad)" />
+          <defs>
+            <radialGradient id="headGrad" cx="42%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.35)" />
+              <stop offset="70%" stop-color="rgba(148,163,184,0.12)" />
+              <stop offset="100%" stop-color="rgba(15,23,42,0.32)" />
+            </radialGradient>
+          </defs>
+          <!-- Center subtle ring -->
+          <circle id="centerRing" cx="130" cy="130" r="34" fill="none" stroke="rgba(15,23,42,0.08)" stroke-width="1.5" />
+          <!-- Lugs container -->
+          <g id="lugsLayer"></g>
+          <!-- Hit markers -->
+          <g class="lug-marker" id="marker1">
+            <circle class="ripple" id="ripple1" cx="56" cy="130" r="14" fill="none" stroke="#f59e0b" stroke-width="3" />
+            <circle cx="56" cy="130" r="14" fill="rgba(245,158,11,0.92)" stroke="#111827" stroke-width="2" />
+            <text x="56" y="135" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">1</text>
+          </g>
+          <g class="lug-marker" id="marker2">
+            <circle class="ripple" id="ripple2" cx="204" cy="130" r="14" fill="none" stroke="#06b6d4" stroke-width="3" />
+            <circle cx="204" cy="130" r="14" fill="rgba(6,182,212,0.92)" stroke="#111827" stroke-width="2" />
+            <text x="204" y="135" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">2</text>
+          </g>
+        </svg>
+      </div>
+      <div class="stage-hint">
+        <span class="dot-label" id="hint1"><span class="dot one"></span>音1（左ラグ）</span>
+        <span class="dot-label" id="hint2"><span class="dot two"></span>音2（右ラグ）</span>
+      </div>
+    </div>
+
+    <!-- Options -->
+    <div class="options-row">
+      <label class="toggle">
+        <input type="checkbox" id="overtoneToggle" checked />
+        倍音強調（リム寄り）
+      </label>
+      <span style="font-size:10px; color:var(--muted);">2番目は1番目より…</span>
+    </div>
+
+    <!-- Controls (fixed height) -->
+    <div class="controls">
+      <div class="play-row">
+        <button class="btn btn-play-sub one" id="play1Btn">音1</button>
+        <button class="btn btn-play-main" id="playBothBtn">▶ 聴き比べる</button>
+        <button class="btn btn-play-sub two" id="play2Btn">音2</button>
+      </div>
+
+      <div id="answerArea" class="answer-row">
+        <button class="btn btn-ans" data-ans="lower">↓ 低い<span class="sub">緩い</span></button>
+        <button class="btn btn-ans" data-ans="same">＝ 同じ<span class="sub">揃ってる</span></button>
+        <button class="btn btn-ans" data-ans="higher">↑ 高い<span class="sub">締め</span></button>
+      </div>
+
+      <div id="resultArea" class="result-box hidden">
+        <div class="res-top">
+          <span class="res-title" id="resTitle">正解！</span>
+          <span class="res-cents" id="resCents">+18 cents</span>
+        </div>
+        <div class="res-detail" id="resDetail">音1: 220.0Hz / 音2: 222.3Hz</div>
+        <button class="btn btn-next" id="nextBtn">次の問題へ</button>
+      </div>
+    </div>
+
+    <!-- Log Modal -->
+    <div class="modal-backdrop hidden" id="logModal">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 class="modal-title">弱点帯域・耳のクセログ</h2>
+          <button class="icon-btn" id="closeLogBtn">閉じる</button>
+        </div>
+
+        <div class="habit-card">
+          <span class="habit-label">🎧 自分の耳のクセ分析</span>
+          <div id="habitText">まだ十分なデータがありません。まずは数問解いてみてください。</div>
+        </div>
+
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:8px; font-weight:700;">レンジ別 正答率</div>
+          <div id="rangeBars"></div>
+        </div>
+
+        <button class="btn btn-danger" id="resetLogBtn">ログとベスト記録をリセット</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const INSTRUMENTS = {
+      snare: {
+        name: 'スネア',
+        minHz: 180, maxHz: 290,
+        lugs: 8,
+        headColor: '#e5e7eb',
+        hoopStroke: '#94a3b8',
+        decay: 0.65,
+        pitchDrop: 0.04,
+        attackGain: 0.14,
+        overtones: [
+          { ratio: 1.0,  gain: 0.55, decay: 0.70 },
+          { ratio: 1.59, gain: 0.34, decay: 0.52 },
+          { ratio: 2.14, gain: 0.24, decay: 0.38 },
+          { ratio: 2.65, gain: 0.14, decay: 0.28 }
+        ]
+      },
+      hightom: {
+        name: 'ハイタム',
+        minHz: 125, maxHz: 190,
+        lugs: 6,
+        headColor: '#e2e8f0',
+        hoopStroke: '#64748b',
+        decay: 0.95,
+        pitchDrop: 0.08,
+        attackGain: 0.12,
+        overtones: [
+          { ratio: 1.0,  gain: 0.68, decay: 1.05 },
+          { ratio: 1.59, gain: 0.30, decay: 0.70 },
+          { ratio: 2.14, gain: 0.18, decay: 0.45 },
+          { ratio: 2.65, gain: 0.08, decay: 0.30 }
+        ]
+      },
+      floortom: {
+        name: 'フロアタム',
+        minHz: 75, maxHz: 120,
+        lugs: 8,
+        headColor: '#cbd5e1',
+        hoopStroke: '#475569',
+        decay: 1.25,
+        pitchDrop: 0.10,
+        attackGain: 0.10,
+        overtones: [
+          { ratio: 1.0,  gain: 0.78, decay: 1.30 },
+          { ratio: 1.59, gain: 0.34, decay: 0.85 },
+          { ratio: 2.14, gain: 0.20, decay: 0.55 },
+          { ratio: 2.65, gain: 0.10, decay: 0.35 }
+        ]
+      },
+      timbales: {
+        name: 'ミニティンバレス',
+        minHz: 280, maxHz: 430,
+        lugs: 6,
+        headColor: '#f1f5f9',
+        hoopStroke: '#eab308',
+        decay: 0.50,
+        pitchDrop: 0.02,
+        attackGain: 0.16,
+        overtones: [
+          { ratio: 1.0,  gain: 0.48, decay: 0.55 },
+          { ratio: 1.59, gain: 0.38, decay: 0.48 },
+          { ratio: 2.14, gain: 0.28, decay: 0.40 },
+          { ratio: 2.92, gain: 0.18, decay: 0.30 }
+        ]
+      }
+    };
+
+    const DIFFS = {
+      easy: { min: 25, max: 45 },
+      mid:  { min: 12, max: 24 },
+      hard: { min: 4,  max: 11 }
+    };
+
+    const STORAGE_KEY = 'snaretune_ear_v1';
+
+    let state = {
+      inst: 'snare',
+      diff: 'easy',
+      streak: 0,
+      best: 0,
+      answered: false,
+      f1: 220,
+      f2: 220,
+      cents: 0,
+      correctAns: 'same',
+      log: {
+        ranges: {
+          snare: { total: 0, ok: 0 },
+          hightom: { total: 0, ok: 0 },
+          floortom: { total: 0, ok: 0 },
+          timbales: { total: 0, ok: 0 }
+        },
+        errors: {
+          higherAsLower: 0,
+          lowerAsHigher: 0,
+          sameAsHigher: 0,
+          sameAsLower: 0,
+          higherAsSame: 0,
+          lowerAsSame: 0
+        },
+        total: 0,
+        ok: 0
+      }
+    };
+
+    // Load saved state
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved) {
+        state.best = saved.best || 0;
+        if (saved.log) state.log = saved.log;
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          best: state.best,
+          log: state.log
+        }));
+      } catch (_) {}
+    }
+
+    // Audio Engine (Headphone stereo + short studio ambience)
+    let audioCtx = null;
+    let reverbNode = null;
+    let noiseBuffer = null;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        // Short studio early-reflection IR
+        const len = Math.floor(audioCtx.sampleRate * 0.22);
+        const ir = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = ir.getChannelData(ch);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 3.2);
+            data[i] = (Math.random() * 2 - 1) * env * 0.35;
+          }
+        }
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = ir;
+
+        // Short attack noise buffer
+        const nLen = Math.floor(audioCtx.sampleRate * 0.04);
+        noiseBuffer = audioCtx.createBuffer(1, nLen, audioCtx.sampleRate);
+        const nd = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < nLen; i++) {
+          nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (nLen * 0.18));
+        }
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playDrumHit(freq, panVal, markerNum) {
+      ensureAudio();
+      const cfg = INSTRUMENTS[state.inst];
+      const now = audioCtx.currentTime;
+      const boostOvertone = document.getElementById('overtoneToggle').checked;
+
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(0.85, now);
+
+      const panner = audioCtx.createStereoPanner();
+      panner.pan.setValueAtTime(panVal, now);
+
+      const dryGain = audioCtx.createGain();
+      dryGain.gain.setValueAtTime(0.88, now);
+      const wetGain = audioCtx.createGain();
+      wetGain.gain.setValueAtTime(0.18, now);
+
+      master.connect(panner);
+      panner.connect(dryGain);
+      dryGain.connect(audioCtx.destination);
+      panner.connect(wetGain);
+      wetGain.connect(reverbNode);
+      reverbNode.connect(audioCtx.destination);
+
+      // Modal synthesis (circular membrane overtones)
+      cfg.overtones.forEach((mode, idx) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        const baseF = freq * mode.ratio;
+        const startF = baseF * (1 + (idx === 0 ? cfg.pitchDrop : cfg.pitchDrop * 0.4));
+        osc.frequency.setValueAtTime(startF, now);
+        osc.frequency.exponentialRampToValueAtTime(baseF, now + 0.065);
+
+        let amp = mode.gain;
+        if (idx > 0 && boostOvertone) amp *= 1.38;
+        if (idx > 0 && !boostOvertone) amp *= 0.55;
+
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(amp, now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + mode.decay);
+
+        osc.connect(g);
+        g.connect(master);
+        osc.start(now);
+        osc.stop(now + mode.decay + 0.05);
+      });
+
+      // Stick attack transient (subtle)
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(Math.min(3600, freq * 8), now);
+      bp.Q.setValueAtTime(1.4, now);
+      const ng = audioCtx.createGain();
+      ng.gain.setValueAtTime(cfg.attackGain, now);
+      noise.connect(bp);
+      bp.connect(ng);
+      ng.connect(master);
+      noise.start(now);
+
+      triggerRipple(markerNum);
+    }
+
+    function triggerRipple(num) {
+      const el = document.getElementById(num === 1 ? 'ripple1' : 'ripple2');
+      el.classList.remove('animate');
+      void el.offsetWidth;
+      el.classList.add('animate');
+    }
+
+    let playTimer = null;
+    function playBoth() {
+      if (playTimer) clearTimeout(playTimer);
+      playDrumHit(state.f1, -0.35, 1);
+      playTimer = setTimeout(() => {
+        playDrumHit(state.f2, 0.35, 2);
+      }, 650);
+    }
+
+    function renderDrum() {
+      const cfg = INSTRUMENTS[state.inst];
+      document.getElementById('headCircle').setAttribute('fill', cfg.headColor);
+      document.getElementById('hoopCircle').setAttribute('stroke', cfg.hoopStroke);
+      const layer = document.getElementById('lugsLayer');
+      layer.innerHTML = '';
+      for (let i = 0; i < cfg.lugs; i++) {
+        const angle = (Math.PI * 2 * i) / cfg.lugs - Math.PI / 2;
+        const x = 130 + Math.cos(angle) * 108;
+        const y = 130 + Math.sin(angle) * 108;
+        const lug = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        lug.setAttribute('cx', x);
+        lug.setAttribute('cy', y);
+        lug.setAttribute('r', '5.5');
+        lug.setAttribute('fill', '#cbd5e1');
+        lug.setAttribute('stroke', '#0f172a');
+        lug.setAttribute('stroke-width', '1.8');
+        layer.appendChild(lug);
+      }
+    }
+
+    function nextQuestion(autoPlay = false) {
+      const cfg = INSTRUMENTS[state.inst];
+      const d = DIFFS[state.diff];
+      state.f1 = cfg.minHz + Math.random() * (cfg.maxHz - cfg.minHz);
+
+      const types = ['lower', 'same', 'higher'];
+      state.correctAns = types[Math.floor(Math.random() * types.length)];
+      if (state.correctAns === 'same') {
+        state.cents = 0;
+        state.f2 = state.f1;
+      } else {
+        const mag = d.min + Math.random() * (d.max - d.min);
+        state.cents = state.correctAns === 'higher' ? Math.round(mag) : -Math.round(mag);
+        state.f2 = state.f1 * Math.pow(2, state.cents / 1200);
+      }
+
+      state.answered = false;
+      document.getElementById('answerArea').classList.remove('hidden');
+      document.getElementById('resultArea').classList.add('hidden');
+      if (autoPlay) playBoth();
+    }
+
+    function submitAnswer(ans) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const ok = ans === state.correctAns;
+      state.log.total++;
+      state.log.ranges[state.inst].total++;
+      if (ok) {
+        state.log.ok++;
+        state.log.ranges[state.inst].ok++;
+        state.streak++;
+        if (state.streak > state.best) state.best = state.streak;
+      } else {
+        state.streak = 0;
+        const key = `${state.correctAns}As${ans.charAt(0).toUpperCase() + ans.slice(1)}`;
+        if (state.log.errors[key] !== undefined) state.log.errors[key]++;
+      }
+
+      saveState();
+      updateStats();
+
+      const resBox = document.getElementById('resultArea');
+      const resTitle = document.getElementById('resTitle');
+      resBox.classList.remove('hidden', 'correct', 'wrong');
+      resBox.classList.add(ok ? 'correct' : 'wrong');
+
+      const ansLabel = { lower: '低い', same: '同じ', higher: '高い' }[state.correctAns];
+      resTitle.textContent = ok ? `正解！（${ansLabel}）` : `不正解… 正解は「${ansLabel}」`;
+      resTitle.className = `res-title ${ok ? 'correct' : 'wrong'}`;
+
+      const sign = state.cents > 0 ? '+' : '';
+      document.getElementById('resCents').textContent = state.cents === 0 ? '±0 cents' : `${sign}${state.cents} cents`;
+      document.getElementById('resDetail').textContent = `音1: ${state.f1.toFixed(1)}Hz / 音2: ${state.f2.toFixed(1)}Hz（${INSTRUMENTS[state.inst].name}）`;
+
+      document.getElementById('answerArea').classList.add('hidden');
+    }
+
+    function updateStats() {
+      document.getElementById('streakEl').textContent = state.streak;
+      document.getElementById('bestEl').textContent = state.best;
+      const acc = state.log.total > 0 ? Math.round((state.log.ok / state.log.total) * 100) + '%' : '--%';
+      document.getElementById('accEl').textContent = acc;
+    }
+
+    function renderLogModal() {
+      const bars = document.getElementById('rangeBars');
+      bars.innerHTML = '';
+      Object.entries(INSTRUMENTS).forEach(([k, cfg]) => {
+        const r = state.log.ranges[k] || { total: 0, ok: 0 };
+        const pct = r.total > 0 ? Math.round((r.ok / r.total) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <div class="bar-top">
+            <span>${cfg.name}</span>
+            <span>${r.total > 0 ? `${pct}% (${r.ok}/${r.total})` : '未プレイ'}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        `;
+        bars.appendChild(row);
+      });
+
+      const e = state.log.errors;
+      const notes = [];
+      const sharpBias = (e.sameAsHigher + e.lowerAsHigher + e.lowerAsSame);
+      const flatBias  = (e.sameAsLower + e.higherAsLower + e.higherAsSame);
+      if (state.log.total < 5) {
+        notes.push('まずは5問以上解くと、耳のクセの傾向が見えてきます。');
+      } else {
+        if (sharpBias > flatBias + 1) {
+          notes.push('・実際より<strong>高め（シャープ寄り）</strong>に判定しがちな傾向があります。');
+        } else if (flatBias > sharpBias + 1) {
+          notes.push('・実際より<strong>低め（フラット寄り）</strong>に判定しがちな傾向があります。');
+        } else {
+          notes.push('・高低の偏りは少なく、バランス良く聴けています。');
+        }
+        const pairs = [
+          [e.sameAsHigher, '「同じ」を<strong>高い</strong>と誤答しやすい'],
+          [e.sameAsLower,  '「同じ」を<strong>低い</strong>と誤答しやすい'],
+          [e.higherAsSame, 'わずかに<strong>高い</strong>のを「同じ」と聴きがち'],
+          [e.lowerAsSame,  'わずかに<strong>低い</strong>のを「同じ」と聴きがち'],
+          [e.higherAsLower,'<strong>高い</strong>のに「低い」と逆判定あり'],
+          [e.lowerAsHigher,'<strong>低い</strong>のに「高い」と逆判定あり']
+        ].filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+        if (pairs.length > 0) {
+          notes.push(`・一番多い誤答パターン：${pairs[0][1]}（${pairs[0][0]}回）`);
+        }
+      }
+      document.getElementById('habitText').innerHTML = notes.join('<br>');
+    }
+
+    // Event bindings
+    document.getElementById('play1Btn').addEventListener('click', () => playDrumHit(state.f1, -0.35, 1));
+    document.getElementById('play2Btn').addEventListener('click', () => playDrumHit(state.f2, 0.35, 2));
+    document.getElementById('marker1').addEventListener('click', () => playDrumHit(state.f1, -0.35, 1));
+    document.getElementById('marker2').addEventListener('click', () => playDrumHit(state.f2, 0.35, 2));
+    document.getElementById('hint1').addEventListener('click', () => playDrumHit(state.f1, -0.35, 1));
+    document.getElementById('hint2').addEventListener('click', () => playDrumHit(state.f2, 0.35, 2));
+    document.getElementById('playBothBtn').addEventListener('click', playBoth);
+    document.getElementById('nextBtn').addEventListener('click', () => nextQuestion(true));
+
+    document.querySelectorAll('#answerArea .btn-ans').forEach(btn => {
+      btn.addEventListener('click', () => submitAnswer(btn.dataset.ans));
+    });
+
+    document.querySelectorAll('#instGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#instGroup .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.inst = btn.dataset.inst;
+        renderDrum();
+        nextQuestion(false);
+      });
+    });
+
+    document.querySelectorAll('#diffGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#diffGroup .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.diff = btn.dataset.diff;
+        nextQuestion(false);
+      });
+    });
+
+    document.getElementById('openLogBtn').addEventListener('click', () => {
+      renderLogModal();
+      document.getElementById('logModal').classList.remove('hidden');
+    });
+    document.getElementById('closeLogBtn').addEventListener('click', () => {
+      document.getElementById('logModal').classList.add('hidden');
+    });
+    document.getElementById('logModal').addEventListener('click', (e) => {
+      if (e.target.id === 'logModal') document.getElementById('logModal').classList.add('hidden');
+    });
+    document.getElementById('resetLogBtn').addEventListener('click', () => {
+      if (!confirm('ログとベスト記録をリセットしますか？')) return;
+      state.streak = 0;
+      state.best = 0;
+      state.log = {
+        ranges: {
+          snare: { total: 0, ok: 0 },
+          hightom: { total: 0, ok: 0 },
+          floortom: { total: 0, ok: 0 },
+          timbales: { total: 0, ok: 0 }
+        },
+        errors: {
+          higherAsLower: 0, lowerAsHigher: 0,
+          sameAsHigher: 0, sameAsLower: 0,
+          higherAsSame: 0, lowerAsSame: 0
+        },
+        total: 0, ok: 0
+      };
+      saveState();
+      updateStats();
+      renderLogModal();
+    });
+
+    // Keyboard shortcuts (PC)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === ' ') { e.preventDefault(); playBoth(); }
+      else if (e.key === '1') playDrumHit(state.f1, -0.35, 1);
+      else if (e.key === '2') playDrumHit(state.f2, 0.35, 2);
+      else if (e.key === 'ArrowLeft' && !state.answered) submitAnswer('lower');
+      else if (e.key === 'ArrowDown' && !state.answered) submitAnswer('same');
+      else if (e.key === 'ArrowRight' && !state.answered) submitAnswer('higher');
+      else if (e.key === 'Enter' && state.answered) nextQuestion(true);
+    });
+
+    // Init
+    renderDrum();
+    updateStats();
+    nextQuestion(false);
+  </script>
+</body>
+</html>
